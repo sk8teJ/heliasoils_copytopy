@@ -17,6 +17,12 @@ let shopAnimating = false;
 let pageAnimating = false;
 let activeOverlay = '';
 
+function updateHeaderSurface() {
+  header.classList.toggle('is-scrolled', window.scrollY > 24);
+}
+window.addEventListener('scroll', updateHeaderSurface, { passive: true });
+updateHeaderSurface();
+
 type WaveShape = { v: number[][]; i: number[][]; o: number[][] };
 const transitionShapes: Record<'start' | 'middle' | 'end', WaveShape> = {
   start: {

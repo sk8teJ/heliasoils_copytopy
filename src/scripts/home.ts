@@ -228,9 +228,10 @@ const waveMaterial = new THREE.ShaderMaterial({
     varying vec2 vUv;
     void main() {
       float phase = vUv.y * 2.45 * uFrequency - uTime * uSpeed;
-      float broadCurve = sin(phase + 0.35) * 0.052;
-      float softDetail = sin(phase * 1.65 - 0.8) * 0.019;
-      float edge = mix(0.405, 0.715, 1.0 - vUv.y) + uAmplitude * (broadCurve + softDetail);
+      float broadCurve = sin(phase + 0.35) * 0.24;
+      float softDetail = sin(phase * 1.65 - 0.8) * 0.1;
+      float slowUndulation = sin(vUv.y * 1.2 + uTime * 0.14) * 0.09;
+      float edge = mix(0.405, 0.715, 1.0 - vUv.y) + uAmplitude * (broadCurve + softDetail + slowUndulation);
       float alpha = smoothstep(edge - 0.0018, edge + 0.0018, vUv.x);
       gl_FragColor = vec4(uColor, alpha * 0.96);
     }
