@@ -140,11 +140,14 @@ function transitionTo(index: number, direction: 1 | -1) {
   const targetAccent = colorToRgb(blend.accent);
   const targetSurface = colorToRgb(blend.surface);
   const surfaceColor = { r: colorToRgb(blends[current].surface)[0], g: colorToRgb(blends[current].surface)[1], b: colorToRgb(blends[current].surface)[2] };
+  const outgoingIndicator = indicators[current];
+  const incomingIndicator = indicators[index];
   const tl = gsap.timeline({
     defaults: { overwrite: 'auto' },
     onComplete: () => {
       current = index;
       swapLayers();
+      gsap.set(indicators, { clearProps: 'opacity,transform' });
       gsap.set([activeTitle, activeDescription, activeProduct], { clearProps: 'transform,opacity,visibility' });
       gsap.set([nextTitle, nextDescription, nextProduct], { clearProps: 'transform,opacity,visibility' });
       animating = false;
@@ -171,7 +174,8 @@ function transitionTo(index: number, direction: 1 | -1) {
     .to('#product-displace', { attr: { scale: 0 }, duration: 0.6, ease: 'power2.out' }, 0.6)
     .to('#hero-cta .pill-fill', { yPercent: 0, duration: 1.2, ease: 'power4.out' }, 0)
     .to('#hero-cta .pill-fill', { yPercent: 101, duration: 0.01 }, 1.2)
-    .to('.direction-link.is-current', { opacity: 0.3, scale: 0.5, duration: 1.2, ease: 'power3.out' }, 0)
+    .to(outgoingIndicator, { opacity: 0.3, scale: 0.5, duration: 1.2, ease: 'power3.out' }, 0)
+    .fromTo(incomingIndicator, { opacity: 0.3, scale: 0.5 }, { opacity: 1, scale: 1, duration: 1.2, ease: 'power3.out' }, 0)
     .call(() => {
       // The visible copy and its destination change together at the .4s copy hand-off.
       cta.href = blend.href;
@@ -194,9 +198,14 @@ const canvas = $('#wave-canvas') as HTMLCanvasElement;
 const waveScene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 5);
 camera.position.z = 1;
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-renderer.setClearColor(0xffffff, 0);
+let renderer: THREE.WebGLRenderer | null = null;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setClearColor(0xffffff, 0);
+} catch {
+  $('.webgl-backdrop').classList.add('is-unavailable');
+}
 const waveUniforms = {
   uTime: { value: 0 },
   uSpeed: { value: 1 },
@@ -245,18 +254,18 @@ const wave = {
   uniforms: waveUniforms,
   setColor(rgb: [number, number, number]) {
     waveUniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
-    if (reducedMotion.matches) renderer.render(waveScene, camera);
+    if (reducedMotion.matches) renderer?.render(waveScene, camera);
   },
 };
 
 function resizeWave() {
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer?.setSize(window.innerWidth, window.innerHeight, false);
   waveMesh.scale.x = window.innerWidth / window.innerHeight;
-  renderer.render(waveScene, camera);
+  renderer?.render(waveScene, camera);
 }
 
 function drawWave(time: number) {
-  if (reducedMotion.matches || document.hidden) { raf = 0; return; }
+  if (!renderer || reducedMotion.matches || document.hidden) { raf = 0; return; }
   raf = requestAnimationFrame(drawWave);
   if (time - lastFrame < 28) return;
   const delta = Math.min((time - (lastFrame || time)) / 1000, 0.05);
@@ -267,7 +276,7 @@ function drawWave(time: number) {
 
 function startWave() {
   resizeWave();
-  if (!reducedMotion.matches && !document.hidden && !raf) raf = requestAnimationFrame(drawWave);
+  if (renderer && !reducedMotion.matches && !document.hidden && !raf) raf = requestAnimationFrame(drawWave);
 }
 
 function stopWave() {
@@ -409,7 +418,7 @@ window.addEventListener('pagehide', () => {
   stopWave();
   if (autoplayTimer !== undefined) window.clearInterval(autoplayTimer);
   waveObserver.disconnect();
-  renderer.dispose();
+  renderer?.dispose();
   waveGeometry.dispose();
   waveMaterial.dispose();
 });

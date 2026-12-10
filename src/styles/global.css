@@ -32,7 +32,10 @@
 .webgl-backdrop:before{content:"";position:absolute;inset:0;background:var(--surface);clip-path:ellipse(100% 58% at 58% 100%);opacity:.28;pointer-events:none}
 .webgl-backdrop #wave-canvas{position:absolute;inset:0}
 .webgl-backdrop.is-unavailable #wave-canvas{display:none}
+.direction-link{transition:color .3s,opacity .3s,transform .3s}
+.direction-link:not(.is-current){opacity:.3;transform:scale(.5);transform-origin:left center}
 .site-header.is-menu-open .hamburger i:first-child{transform:translateY(3px) rotate(45deg)}
+.site-header{position:fixed}
 .site-header.is-menu-open .hamburger i:last-child{transform:translateY(-3px) rotate(-45deg)}
 .hamburger i{transition:transform .3s ease}
 @media(max-width:767px){.title-mask{height:68px}.description-mask{min-height:42px;margin-bottom:22px}.description-mask .hero-description{min-height:42px}.site-menu{background-image:none}.menu-grid-lines{inset:0 20px;grid-template-columns:repeat(4,1fr)}.menu-grid-lines i:nth-child(5),.menu-grid-lines i:nth-child(6){display:none}.page-grid i:nth-child(1){left:20px}.page-grid i:nth-child(2){left:25%}.page-grid i:nth-child(3){left:50%}.page-grid i:nth-child(4){left:75%}.page-grid i:nth-child(5){display:block;left:calc(100% - 20px)}}
