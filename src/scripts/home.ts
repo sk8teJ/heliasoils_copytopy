@@ -4,29 +4,24 @@ import { gsap } from 'gsap';
 type Blend = { id: string; title: string; ingredient: string; copy: string; accent: string; surface: string; wave: [number, number, number]; href: string };
 
 const blends: Blend[] = [
-  { id: 'sleep', title: 'Sleep', ingredient: 'LAVENDER · 30 ML', copy: 'A little lavender, a slower evening, and room to let the day go.', accent: '#df6d9e', surface: '#ffe8e9', wave: [0.996, 0.89, 0.898], href: '#blend-sleep' },
-  { id: 'passion', title: 'Passion', ingredient: 'ROSE · 30 ML', copy: 'A familiar floral note, made for a moment that is all your own.', accent: '#eb0312', surface: '#ffc8cd', wave: [0.996, 0.78, 0.804], href: '#blend-passion' },
-  { id: 'calm', title: 'Calm', ingredient: 'CEDAR · 30 ML', copy: 'Grounded cedar and a small invitation to take things at your pace.', accent: '#aa8a14', surface: '#d9d9a2', wave: [0.851, 0.847, 0.647], href: '#blend-calm' },
-  { id: 'energy', title: 'Energy', ingredient: 'CITRUS · 30 ML', copy: 'Bright citrus notes for a fresh start and a change of scene.', accent: '#28cde3', surface: '#e0fbff', wave: [0.882, 0.984, 1], href: '#blend-energy' },
-  { id: 'cbd', title: 'CBD', ingredient: 'HEMP · 30 ML', copy: 'A plant-led blend with a clean, simple place in your daily ritual.', accent: '#413dd5', surface: '#dafce0', wave: [0.855, 0.988, 0.878], href: '#blend-cbd' },
+  { id: 'sleep', title: 'Sleep', ingredient: 'LAVENDER · 30 ML', copy: 'A lavender-led botanical blend for an unhurried evening and a ritual of your own.', accent: '#df6d9e', surface: '#ffe8e9', wave: [0.996, 0.89, 0.898], href: '/collections/sleep' },
+  { id: 'passion', title: 'Passion', ingredient: 'ROSE · 30 ML', copy: 'A rose-led botanical blend with a bright, gently layered floral character.', accent: '#eb0312', surface: '#ffc8cd', wave: [0.996, 0.78, 0.804], href: '/collections/passion' },
+  { id: 'calm', title: 'Calm', ingredient: 'CEDAR · 30 ML', copy: 'A warm cedarwood blend with a dry, grounded botanical character.', accent: '#aa8a14', surface: '#d9d9a2', wave: [0.851, 0.847, 0.647], href: '/collections/calm' },
+  { id: 'energy', title: 'Energy', ingredient: 'CITRUS · 30 ML', copy: 'A lively citrus blend with a clean, zesty opening and a fresh change of scene.', accent: '#28cde3', surface: '#e0fbff', wave: [0.882, 0.984, 1], href: '/collections/energy' },
+  { id: 'cbd', title: 'CBD', ingredient: 'HEMP · 30 ML', copy: 'A hemp-derived botanical oil, presented in a glass dropper bottle and carton.', accent: '#413dd5', surface: '#dafce0', wave: [0.855, 0.988, 0.878], href: '/collections/cbd' },
 ];
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const $$ = <T extends HTMLElement>(selector: string) => Array.from(document.querySelectorAll<T>(selector));
 const root = document.documentElement;
 const hero = $('.hero');
-const siteHeader = $('.site-header');
 const titleA = $('#hero-title');
 const titleB = $('#hero-title-next');
 const descriptionA = $('#hero-description');
 const descriptionB = $('#hero-description-next');
-const kicker = $('#hero-kicker');
 const cta = $('#hero-cta') as HTMLAnchorElement;
-const meta = $('#hero-meta');
-const productIndex = $('#product-index');
-const indicators = $$('.direction-link');
-const menuDialog = $('#site-menu') as HTMLDialogElement;
-const bagDialog = $('#bag-dialog') as HTMLDialogElement;
+const sideCount = $('#hero-side-count');
+const indicators = $$('.direction-dot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const pauseReasons = new Set<string>();
 
@@ -56,20 +51,22 @@ function updateAccessibleState(index: number) {
   indicators.forEach((button, item) => {
     const active = item === index;
     button.classList.toggle('is-current', active);
-    button.setAttribute('aria-pressed', String(active));
+    if (active) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
+    if (active) button.style.setProperty('--dot-delay', '.8s');
   });
-  meta.textContent = `${String(index + 1).padStart(2, '0')} — 05`;
-  productIndex.textContent = `${String(index + 1).padStart(2, '0')} / 05`;
+  sideCount.textContent = String(index + 1).padStart(2, '0');
 }
 
 function pauseAutoplay(reason: string) {
   pauseReasons.add(reason);
+  hero.classList.toggle('is-paused', pauseReasons.size > 0);
   if (autoplayTimer !== undefined) window.clearInterval(autoplayTimer);
   autoplayTimer = undefined;
 }
 
 function resumeAutoplay(reason: string) {
   pauseReasons.delete(reason);
+  hero.classList.toggle('is-paused', pauseReasons.size > 0);
   if (pauseReasons.size || reducedMotion.matches || autoplayTimer !== undefined) return;
   autoplayTimer = window.setInterval(() => transitionTo((current + 1) % blends.length, 1), 6000);
 }
@@ -103,7 +100,6 @@ function applyBlend(index: number) {
   current = index;
   activeTitle.textContent = blend.title;
   activeDescription.textContent = blend.copy;
-  kicker.textContent = `${blend.title.toUpperCase()} / BOTANICAL BLEND`;
   cta.href = blend.href;
   activeProduct.src = `/bottle-${blend.id}.svg`;
   setTheme(blend);
@@ -179,16 +175,15 @@ function transitionTo(index: number, direction: 1 | -1) {
     .call(() => {
       // The visible copy and its destination change together at the .4s copy hand-off.
       cta.href = blend.href;
-      kicker.textContent = `${blend.title.toUpperCase()} / BOTANICAL BLEND`;
       nextTitle.removeAttribute('aria-hidden');
       nextDescription.removeAttribute('aria-hidden');
       indicators.forEach((button, item) => {
         const active = item === index;
         button.classList.toggle('is-current', active);
-        button.setAttribute('aria-pressed', String(active));
+        if (active) { button.setAttribute('aria-current', 'true'); button.style.setProperty('--dot-delay', '.8s'); }
+        else button.removeAttribute('aria-current');
       });
-      meta.textContent = `${String(index + 1).padStart(2, '0')} — 05`;
-      productIndex.textContent = `${String(index + 1).padStart(2, '0')} / 05`;
+      sideCount.textContent = String(index + 1).padStart(2, '0');
     }, [], 0.4)
     .to(surfaceColor, { r: targetSurface[0], g: targetSurface[1], b: targetSurface[2], duration: 1, ease: 'power2.out', onUpdate: () => root.style.setProperty('--surface', `rgb(${surfaceColor.r},${surfaceColor.g},${surfaceColor.b})`) }, 0);
 }
@@ -226,21 +221,24 @@ const waveMaterial = new THREE.ShaderMaterial({
     varying float vWave;
     void main() {
       vUv = uv;
-      float wave = sin(position.x * 2.8 * uFrequency + uTime * uSpeed) * uAmplitude;
-      wave += sin(position.x * 5.2 * uFrequency - uTime * uSpeed * 0.65) * uAmplitude * 0.28;
+      float wave = sin(position.y * 2.8 * uFrequency + uTime * uSpeed) * uAmplitude;
+      wave += sin(position.y * 5.2 * uFrequency - uTime * uSpeed * 0.65) * uAmplitude * 0.28;
       vWave = wave;
       vec3 p = position;
-      p.y += wave * smoothstep(-1.0, 1.0, position.x);
+      p.x += wave * smoothstep(0.0, 1.0, uv.x);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
     }
   `,
   fragmentShader: `
     uniform vec3 uColor;
+    uniform float uTime;
     varying vec2 vUv;
     varying float vWave;
     void main() {
-      float edge = 0.48 + vWave * 0.55 + sin(vUv.x * 9.0) * 0.018;
-      float alpha = 1.0 - smoothstep(edge - 0.008, edge + 0.008, vUv.y);
+      float edge = 0.43 + 0.25 * (1.0 - vUv.y);
+      edge += vWave * 0.82 + sin(vUv.y * 4.1 + uTime * 0.12) * 0.045;
+      edge += sin(vUv.y * 7.3 - uTime * 0.09) * 0.02;
+      float alpha = smoothstep(edge - 0.008, edge + 0.008, vUv.x);
       gl_FragColor = vec4(uColor, alpha * 0.88);
     }
   `,
@@ -308,9 +306,10 @@ reducedMotion.addEventListener('change', () => {
 
 // M02 entrance: semantic content remains visible before animation; no blocking loader.
 if (!reducedMotion.matches) {
-  gsap.from('.hero-copy > *', { y: 22, opacity: 0, duration: 1.5, stagger: 0.08, ease: 'power2.out', delay: 0.08 });
-  gsap.from('.product-stage', { yPercent: -10, opacity: 0, duration: 1.2, ease: 'power4.inOut', delay: 0.08 });
-  gsap.from('.direction-link', { opacity: 0, y: 8, duration: 0.7, stagger: 0.08, delay: 0.35, ease: 'power2.out' });
+  gsap.fromTo(activeTitle, { yPercent: -120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.5, ease: 'power2.out', delay: 0.08 });
+  gsap.from('.description-mask, .pill-button', { y: 24, opacity: 0, duration: 1.5, stagger: 0.08, ease: 'power2.out', delay: 0.08 });
+  gsap.from('.product-stage', { yPercent: -14, opacity: 0, duration: 1.2, ease: 'power4.inOut', delay: 0.08 });
+  gsap.from('.direction-dot', { opacity: 0, scale: 0.5, duration: 1.2, stagger: 0.08, delay: 0.35, ease: 'power2.out' });
   gsap.from('.mobile-arrows', { opacity: 0, duration: 1, delay: 0.25, ease: 'power2.inOut' });
 }
 
@@ -360,63 +359,22 @@ hero.addEventListener('touchend', (event) => {
   resetAutoplay();
 }, { passive: true });
 
-// M05 fullscreen menu: the mask resolves first, then line and link reveals.
-const menuOpen = $('#menu-open');
-const menuClose = $('#menu-close');
-const menuLinks = $$('.menu-links a');
-const menuTimeline = gsap.timeline({ paused: true });
-menuTimeline.fromTo('.menu-links a', { yPercent: -100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, stagger: -0.06, ease: 'power4.out' }, 1.435)
-  .fromTo('.menu-side', { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, ease: 'power2.out' }, 2.035);
-
-function openMenu() {
-  pauseAutoplay('menu');
-  siteHeader.classList.add('is-menu-open');
-  menuDialog.showModal();
-  gsap.set('.menu-grid-lines i', { scaleY: 0 });
-  gsap.to('.hamburger i:first-child', { y: 3, rotation: 45, duration: 0.667, ease: 'power2.inOut' });
-  gsap.to('.hamburger i:last-child', { y: -3, rotation: -45, duration: 0.667, ease: 'power2.inOut' });
-  gsap.to('.menu-grid-lines i', { scaleY: 1, duration: 0.8, delay: 1, stagger: 0.06, ease: 'power2.out' });
-  gsap.fromTo(menuDialog, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.435, ease: 'power2.inOut' });
-  menuTimeline.restart();
-  menuClose.focus();
-}
-function closeMenu() {
-  menuTimeline.pause(0);
-  gsap.to('.menu-grid-lines i', { scaleY: 0, duration: 0.4, ease: 'power2.in' });
-  gsap.to('.hamburger i:first-child', { y: 0, rotation: 0, duration: 0.4, ease: 'power2.inOut' });
-  gsap.to('.hamburger i:last-child', { y: 0, rotation: 0, duration: 0.4, ease: 'power2.inOut' });
-  gsap.to(menuDialog, { clipPath: 'inset(0 0 100% 0)', duration: 0.4, ease: 'power2.in', onComplete: () => {
-    if (menuDialog.open) menuDialog.close();
-    siteHeader.classList.remove('is-menu-open');
-    menuOpen.focus();
-    gsap.set(menuDialog, { clearProps: 'clipPath' });
-    resumeAutoplay('menu');
-  } });
-}
-menuOpen.addEventListener('click', openMenu);
-menuClose.addEventListener('click', closeMenu);
-menuDialog.addEventListener('cancel', (event) => { event.preventDefault(); closeMenu(); });
-menuDialog.addEventListener('click', (event) => { if (event.target === menuDialog) closeMenu(); });
-menuLinks.forEach((link) => link.addEventListener('click', (event) => {
-  event.preventDefault();
-  const target = link.getAttribute('href');
-  closeMenu();
-  window.setTimeout(() => target && document.querySelector(target)?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' }), 420);
-}));
-
-const bagOpen = $('#bag-open');
-$('#bag-close').addEventListener('click', () => bagDialog.close());
-$('#bag-continue').addEventListener('click', () => {
-  bagDialog.close();
-  window.setTimeout(() => $('#collection').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' }), 0);
+document.addEventListener('site:overlay', (event) => {
+  const { open, name } = (event as CustomEvent<{ open: boolean; name: string }>).detail;
+  if (open) pauseAutoplay(`overlay-${name}`); else resumeAutoplay(`overlay-${name}`);
 });
-bagOpen.addEventListener('click', () => { pauseAutoplay('bag'); bagDialog.showModal(); });
-bagDialog.addEventListener('click', (event) => { if (event.target === bagDialog) bagDialog.close(); });
-bagDialog.addEventListener('close', () => { bagOpen.focus(); resumeAutoplay('bag'); });
+
+const visibility = new IntersectionObserver(([entry]) => {
+  if (entry?.isIntersecting) resumeAutoplay('out-of-view'); else pauseAutoplay('out-of-view');
+}, { threshold: 0.12 });
+visibility.observe(hero);
+window.addEventListener('blur', () => pauseAutoplay('window-blur'));
+window.addEventListener('focus', () => resumeAutoplay('window-blur'));
 
 window.addEventListener('pagehide', () => {
   stopWave();
   if (autoplayTimer !== undefined) window.clearInterval(autoplayTimer);
+  visibility.disconnect();
   waveObserver.disconnect();
   renderer?.dispose();
   waveGeometry.dispose();

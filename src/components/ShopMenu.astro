@@ -1,0 +1,27 @@
+---
+import { collections, products } from '../data/catalog';
+---
+<dialog class="shop-menu" id="shop-menu" aria-labelledby="shop-menu-title">
+  <div class="shop-menu-head">
+    <button class="shop-back" id="shop-back" hidden><span>←</span> ALL CATEGORIES</button>
+    <p class="eyebrow" id="shop-menu-title">SHOP / BOTANICAL BLENDS</p>
+    <button class="round-control shop-close" id="shop-close" aria-label="Close shop menu"><span>×</span></button>
+  </div>
+  <div class="shop-menu-window" id="shop-menu-window">
+    <div class="shop-category-list">
+      {collections.map((collection, index) => {
+        const product = products.find((item) => item.slug === collection.productSlug)!;
+        return <button class="shop-category" data-shop-category={collection.slug} data-shop-title={collection.title} data-shop-copy={collection.shortDescription} data-shop-href={`/collections/${collection.slug}`} data-shop-product={product.slug} data-shop-product-title={product.name} data-shop-product-image={product.image}>
+        <span>{String(index + 1).padStart(2, '0')}</span><strong>{collection.title}</strong><i>↗</i>
+      </button>;
+      })}
+    </div>
+    <div class="shop-category-detail" id="shop-category-detail" aria-live="polite">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>CHOOSE YOUR RITUAL</p><h2 id="shop-detail-title">Sleep</h2><p class="shop-detail-copy" id="shop-detail-copy">A botanical blend for an unhurried evening.</p>
+      <a class="shop-detail-product" id="shop-detail-product" href="/products/sleep-essential-oil"><img src="/bottle-sleep.svg" alt="" /><span><b id="shop-product-title">Sleep Essential Oil</b><small>VIEW PRODUCT DETAILS ↗</small></span></a>
+      <a class="text-link shop-view-collection" id="shop-view-collection" href="/collections/sleep">VIEW THE COLLECTION <span>↗</span></a>
+    </div>
+  </div>
+  <div class="shop-menu-foot"><span>SMALL BATCH / PLANT FIRST</span><span>SELECT A CATEGORY</span></div>
+</dialog>
+

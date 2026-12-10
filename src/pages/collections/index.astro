@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { collections, products } from '../../data/catalog';
+---
+<SiteLayout title="Shop Botanical Blends — Field Notes" description="Explore botanical oils, diffuser concepts, carrier oils, and considered sets.">
+  <main id="page-content" class="collection-index editorial-content" data-page="collections">
+    <nav class="breadcrumbs route-enter-item" aria-label="Breadcrumb"><a href="/">HOME</a><span>/</span><span>SHOP</span></nav>
+    <header class="editorial-intro route-enter-item"><h1>Shop</h1><p>Botanical blends for the parts of the day that deserve a little more attention.</p></header>
+    <div class="collection-index-grid">
+      {collections.map((collection, index) => {
+        const product = products.find((item) => item.slug === collection.productSlug)!;
+        return <article class="collection-index-card route-enter-item" style={`--accent:${collection.accent};--surface:${collection.surface}`}>
+          <a class="collection-index-image" href={`/collections/${collection.slug}`}><img src={product.image} alt={`${product.name} concept`} loading="lazy" /><span>{String(index + 1).padStart(2, '0')}</span><i>↗</i></a>
+          <div class="collection-index-copy"><h2><a href={`/collections/${collection.slug}`}>{collection.title}</a></h2><p>{collection.shortDescription}</p><a class="text-link" href={`/collections/${collection.slug}`}>EXPLORE COLLECTION <span>↗</span></a></div>
+        </article>;
+      })}
+    </div>
+  </main>
+</SiteLayout>
+

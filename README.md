@@ -37,6 +37,8 @@ No Cloudflare account settings or deployment have been changed by this repositor
 - Mobile reflow with centered product, below-product copy, and previous/next controls.
 - Discrete wheel, keyboard, touch-swipe, direction-button, and autoplay controls.
 - Full-screen menu, informational bag drawer, collection grid, story section, and accessible native FAQ disclosures.
+- Separate Shop category navigation, individual product pages, collection pages, About, Oil Facts, FAQ, contact, and return-policy routes.
+- Staged wave transitions between internal pages, animated menu and Shop details, ingredient controls, and expanding product information.
 - Reduced-motion mode disables the animated wave and autoplay.
 
 The shopping bag is a visual placeholder; products, inventory, cart persistence, payment, and checkout are not connected. Product details and botanical copy are mock content. The original source website’s proprietary fonts, photos, code, and brand assets are not included.

@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { collections, products } from '../../data/catalog';
+export function getStaticPaths() {
+  return collections.map((collection) => ({ params: { slug: collection.slug }, props: { collection } }));
+}
+const { collection } = Astro.props;
+const product = products.find((item) => item.slug === collection.productSlug)!;
+const relatedProducts = products.filter((item) => item.collection !== collection.slug).slice(0, 3);
+---
+<SiteLayout title={`${collection.title} Botanical Collection — Field Notes`} description={collection.description} theme={collection.slug}>
+  <main id="page-content" class="collection-page editorial-content" data-page="collection" style={`--accent:${collection.accent};--surface:${collection.surface}`}>
+    <nav class="breadcrumbs route-enter-item" aria-label="Breadcrumb"><a href="/">HOME</a><span>/</span><a href="/collections">SHOP</a><span>/</span><span>{collection.title.toUpperCase()}</span></nav>
+    <header class="collection-intro route-enter-item"><h1>{collection.title}</h1><p>{collection.description}</p></header>
+    <div class="collection-feature route-enter-item"><a class="collection-feature-image" href={`/products/${product.slug}`}><img src={product.image} alt={`${product.name} product concept`} /><span class="collection-feature-number">01 / 01</span></a><div class="collection-feature-copy"><p class="eyebrow"><span class="eyebrow-dot"></span>THE {collection.title.toUpperCase()} EDIT</p><h2>{product.name}</h2><p>{product.shortDescription}</p><a class="pill-button" href={`/products/${product.slug}`}><span class="pill-label">VIEW PRODUCT</span><span class="pill-fill"></span><span class="pill-arrow">↗</span></a><p class="collection-disclaimer">A visual prototype. Product details and availability are pending approval.</p></div></div>
+    <section class="collection-note route-enter-item"><p class="eyebrow"><span class="eyebrow-dot"></span>BOTANICAL NOTES</p><div><h2>Considered<br /><em>by nature.</em></h2><p>{collection.shortDescription} We keep the information clear and the product story close to the ingredients. Final sourcing and usage details belong to the approved product label.</p></div></section>
+    <section class="related-section route-enter-item"><div class="related-heading"><p class="eyebrow">A FEW MORE TO EXPLORE</p><a class="text-link" href="/collections">SHOP ALL <span>↗</span></a></div><div class="related-grid">{relatedProducts.map((item, index) => <a class="related-card" href={`/products/${item.slug}`} style={`--surface:${item.surface}`}><div><img src={item.image} alt={`${item.name} product concept`} loading="lazy" /><span>{String(index + 1).padStart(2, '0')}</span></div><h3>{item.name}</h3><p>{item.botanical} · {item.volume}</p></a>)}</div></section>
+  </main>
+</SiteLayout>
+

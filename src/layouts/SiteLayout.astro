@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteMenu from '../components/SiteMenu.astro';
+import ShopMenu from '../components/ShopMenu.astro';
+import BagDrawer from '../components/BagDrawer.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+const { title, description = 'Botanical oils for considered everyday rituals.', theme = 'sleep' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <script is:inline>
+      try { if (sessionStorage.getItem('field-notes-transition')) document.documentElement.dataset.transitioning = 'true'; } catch {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body id="top" data-theme={theme}>
+    <div class="page-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <SiteHeader />
+    <slot />
+    <SiteFooter />
+    <SiteMenu />
+    <ShopMenu />
+    <BagDrawer />
+    <div class="page-transition" id="page-transition" aria-hidden="true"><div class="transition-orb"></div></div>
+    <script>
+      import '../scripts/site.ts';
+    </script>
+    <slot name="scripts" />
+  </body>
+</html>
+

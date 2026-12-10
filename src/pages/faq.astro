@@ -1,0 +1,28 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+const questions = [
+  ['What are botanical oils?', 'Botanical oils are prepared from plant ingredients. Each product page should identify its ingredients and describe the formula accurately.'],
+  ['How do I choose a blend?', 'Start with the scent profile and ingredient list. Choose the blend whose botanical character fits the kind of product you are looking for.'],
+  ['How should I use an oil?', 'Follow the directions printed on the final product label. The prototype pages do not provide approved use instructions.'],
+  ['Should I patch test first?', 'For topical products, patch testing may be appropriate. Follow the product label and ask a qualified professional if you have personal concerns.'],
+  ['Can I use oils around children?', 'Keep all oils out of reach of children. Follow the specific product label and ask a qualified professional about age-related use.'],
+  ['Are the oils diluted?', 'The dilution and carrier ingredients depend on the final formula. Check the product ingredient list before use.'],
+  ['Are the products tested on animals?', 'The final brand policy has not been supplied for this prototype. Add verified policy information before publication.'],
+  ['Where are ingredients sourced?', 'Supplier and sourcing information is pending. Final product pages should identify verified origins where available.'],
+  ['How should I store a product?', 'Follow the product label. As a general handling practice, keep bottles closed and away from heat and direct sunlight.'],
+  ['Can I use a blend in a diffuser?', 'Only use a product in a diffuser if its label specifically says it is suitable for that purpose.'],
+  ['How do I read a product label?', 'Check the full ingredient list, volume, directions, cautions, and supplier details on the current label.'],
+  ['Do you offer a carrier oil?', 'A jojoba carrier oil is included as a product concept. Its sourcing and final specifications have not yet been approved.'],
+  ['Can I return an order?', 'This design prototype does not accept orders. A final returns policy should be published before the store opens.'],
+  ['How can I contact the team?', 'Use the contact page for prototype navigation. Real contact details have not been added yet.'],
+];
+---
+<SiteLayout title="Frequently Asked Questions — Field Notes" description="Answers about botanical blends, ingredients, and product information.">
+  <main id="page-content" class="faq-page editorial-content" data-page="faq">
+    <nav class="breadcrumbs route-enter-item" aria-label="Breadcrumb"><a href="/">HOME</a><span>/</span><span>FAQ</span></nav>
+    <header class="faq-page-heading route-enter-item"><p class="eyebrow"><span class="eyebrow-dot"></span>GOOD TO KNOW</p><h1>Frequently<br /><em>asked.</em></h1><p>Clear answers about botanical blends, ingredient information, and this prototype store.</p></header>
+    <section class="faq-page-list route-enter-item">{questions.map(([question, answer]) => <details><summary><span class="faq-q">Q</span><b>{question}</b><i></i></summary><p>{answer}</p></details>)}</section>
+    <section class="faq-bottom route-enter-item"><p class="eyebrow">STILL CURIOUS?</p><h2>Come back to<br /><em>the ingredients.</em></h2><a class="text-link" href="/pages/oil-facts">READ OIL FACTS <span>↗</span></a></section>
+  </main>
+</SiteLayout>
+

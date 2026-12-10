@@ -1,0 +1,24 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { products, findCollection } from '../../data/catalog';
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+const { product } = Astro.props;
+const collection = findCollection(product.collection)!;
+const related = products.find((item) => item.slug === product.related)!;
+const ingredients = product.ingredients;
+---
+<SiteLayout title={`${product.name} — Field Notes Botanical Oils`} description={product.shortDescription} theme={product.collection}>
+  <main id="page-content" class="product-page editorial-content" data-page="product" style={`--accent:${product.accent};--surface:${product.surface}`}>
+    <nav class="breadcrumbs route-enter-item" aria-label="Breadcrumb"><a href="/">HOME</a><span>/</span><a href={`/collections/${collection.slug}`}>{collection.title.toUpperCase()}</a><span>/</span><span>{product.name.toUpperCase()}</span></nav>
+    <section class="product-detail-hero">
+      <div class="product-detail-media route-enter-item"><div class="product-media-field"><img src={product.image} alt={`${product.name} bottle and packaging concept`} fetchpriority="high" width="760" height="700" /><span class="media-note">FIELD NOTES / BOTANICAL STUDY</span></div><div class="product-thumb-row"><span>01</span><i></i><span>PRODUCT CONCEPT / FRONT</span></div></div>
+      <div class="product-detail-copy route-enter-item"><p class="eyebrow"><span class="eyebrow-dot"></span>{product.botanical.toUpperCase()} / BOTANICAL OIL</p><h1>{product.name}</h1><p class="product-subtitle">{product.botanical} · {product.volume}</p><p class="product-description">{product.description}</p><div class="product-size"><span>SIZE</span><button aria-pressed="true">{product.volume}</button></div><div class="product-purchase"><button class="pill-button sold-out" disabled><span class="pill-label">SOLD OUT</span></button><span>PRODUCT CONCEPT<br />NOT AVAILABLE FOR PURCHASE</span></div><a class="text-link back-collection" href={`/collections/${collection.slug}`}>BACK TO {collection.title.toUpperCase()} <span>↗</span></a></div>
+    </section>
+    <section class="product-details-grid route-enter-item"><div class="product-details-heading"><p class="eyebrow"><span class="eyebrow-dot"></span>THE DETAILS</p><h2>A little more<br /><em>about the blend.</em></h2></div><div class="product-detail-panels"><details open><summary>About this blend<span>+</span></summary><p>{product.shortDescription} Product specifications in this demonstration are placeholders. Confirm the final formula and approved copy before sale.</p></details><details><summary>How to use<span>+</span></summary><p>{product.use}</p></details><details><summary>Team tip<span>+</span></summary><p>{product.teamTip}</p></details></div></section>
+    <section class="ingredient-section route-enter-item"><div class="ingredient-copy"><p class="eyebrow"><span class="eyebrow-dot"></span>INGREDIENT NOTES</p><h2>Simple things,<br /><em>well considered.</em></h2><p>Ingredient names and supplier information are shown as a design prototype. Confirm all product facts before publication.</p><div class="ingredient-controls"><button id="ingredient-prev" aria-label="Previous ingredient">←</button><span id="ingredient-count">01 / {String(ingredients.length).padStart(2, '0')}</span><button id="ingredient-next" aria-label="Next ingredient">→</button></div></div><div class="ingredient-slide" id="ingredient-slide" data-items={JSON.stringify(ingredients)}><span class="ingredient-number">01</span><h3 id="ingredient-name">{ingredients[0]}</h3><p id="ingredient-description">A botanical ingredient in the blend. Refer to the final product label for verified sourcing and use details.</p><span class="ingredient-mark" aria-hidden="true">✳</span></div></section>
+    <section class="related-section product-recommendations route-enter-item"><div class="related-heading"><p class="eyebrow">YOU MAY ALSO LIKE</p><a class="text-link" href={`/collections/${collection.slug}`}>VIEW COLLECTION <span>↗</span></a></div><a class="recommendation-card" href={`/products/${related.slug}`} style={`--surface:${related.surface}`}><div><img src={related.image} alt={`${related.name} product concept`} loading="lazy" /></div><section><p class="eyebrow">A BOTANICAL COMPANION</p><h2>{related.name}</h2><p>{related.shortDescription}</p><span class="text-link">VIEW PRODUCT <b>↗</b></span></section></a></section>
+  </main>
+</SiteLayout>
+
