@@ -6,7 +6,6 @@ const menuDialog = $('#site-menu') as HTMLDialogElement;
 const shopDialog = $('#shop-menu') as HTMLDialogElement;
 const bagDialog = $('#bag-dialog') as HTMLDialogElement;
 const header = $('.site-header') as HTMLElement;
-const curtain = $('#page-transition') as HTMLElement;
 const menuOpen = $('#menu-open') as HTMLButtonElement;
 const shopOpen = $('#shop-open') as HTMLButtonElement;
 const menuClose = $('#menu-close') as HTMLButtonElement;
@@ -17,6 +16,76 @@ let menuAnimating = false;
 let shopAnimating = false;
 let pageAnimating = false;
 let activeOverlay = '';
+
+type WaveShape = { v: number[][]; i: number[][]; o: number[][] };
+const transitionShapes: Record<'start' | 'middle' | 'end', WaveShape> = {
+  start: {
+    v: [[607.922,-354.666],[607.988,-355.072],[331.427,-355.828],[2.41,-355.675],[-329.549,-355.987],[-607.512,-352.929],[-607.922,-354.666]],
+    i: [[0,0],[0,0],[117.076,.928],[110.189,-2.612],[163.411,-3.879],[0,0],[0,0]],
+    o: [[0,0],[0,0],[-110.218,.737],[-132.072,-.156],[-163.411,3.879],[0,0],[0,0]],
+  },
+  middle: {
+    v: [[607.922,-354.666],[607.827,-25.818],[359.509,113.379],[1.462,-9.062],[-338.553,174.448],[-607.589,110.096],[-607.922,-354.666]],
+    i: [[0,0],[0,0],[111.672,-6.574],[162.411,-4.192],[120.536,.604],[0,0],[0,0]],
+    o: [[0,0],[0,0],[-157.665,9.281],[-97.959,2.528],[-120.536,-.604],[0,0],[0,0]],
+  },
+  end: {
+    v: [[607.922,-354.666],[607.922,354.666],[323.998,354.159],[1.996,354.666],[-341.378,355.876],[-607.922,354.666],[-607.922,-354.666]],
+    i: [[0,0],[0,0],[128.902,.696],[112.914,.695],[138.894,.696],[0,0],[0,0]],
+    o: [[0,0],[0,0],[-128.902,-.696],[-112.914,-.696],[-138.894,-.696],[0,0],[0,0]],
+  },
+};
+
+function pathFor(shape: WaveShape) {
+  const { v, i, o } = shape;
+  const n = (value: number) => Number(value.toFixed(3));
+  let path = `M${n(v[0][0])} ${n(v[0][1])}`;
+  v.forEach((point, index) => {
+    const next = (index + 1) % v.length;
+    path += ` C${n(point[0] + o[index][0])} ${n(point[1] + o[index][1])} ${n(v[next][0] + i[next][0])} ${n(v[next][1] + i[next][1])} ${n(v[next][0])} ${n(v[next][1])}`;
+  });
+  return `${path} Z`;
+}
+
+const transitionD = {
+  start: pathFor(transitionShapes.start),
+  middle: pathFor(transitionShapes.middle),
+  end: pathFor(transitionShapes.end),
+};
+const transitionDark = $('#transition-dark') as SVGPathElement;
+const transitionLight = $('#transition-light') as SVGPathElement;
+
+function prepareCurtain(covered: boolean) {
+  gsap.set(transitionDark, { attr: { d: covered ? transitionD.end : transitionD.start }, opacity: 0 });
+  gsap.set(transitionLight, { attr: { d: covered ? transitionD.end : transitionD.start }, opacity: covered ? 1 : 0 });
+}
+
+function revealCurtain(onComplete?: () => void) {
+  prepareCurtain(true);
+  if (reducedMotion.matches) { prepareCurtain(false); onComplete?.(); return; }
+  gsap.timeline({ onComplete })
+    .to(transitionLight, { attr: { d: transitionD.middle }, duration: .367, ease: 'power2.inOut' }, 0)
+    .to(transitionLight, { attr: { d: transitionD.start }, duration: .734, ease: 'power2.inOut' }, .367)
+    .to(transitionLight, { opacity: 0, duration: .05, ease: 'none' }, 1.101)
+    .set(transitionDark, { attr: { d: transitionD.end }, opacity: 0 }, 0)
+    .to(transitionDark, { opacity: 1, duration: .034, ease: 'none' }, 0)
+    .to(transitionDark, { attr: { d: transitionD.middle }, duration: .2, ease: 'power2.inOut' }, .201)
+    .to(transitionDark, { attr: { d: transitionD.start }, duration: .733, ease: 'power2.inOut' }, .401)
+    .to(transitionDark, { opacity: 0, duration: .05, ease: 'none' }, 1.251);
+}
+
+function coverCurtain(onComplete: () => void) {
+  prepareCurtain(false);
+  if (reducedMotion.matches) { onComplete(); return; }
+  gsap.timeline({ onComplete })
+    .to(transitionDark, { opacity: 1, duration: .05, ease: 'none' }, .167)
+    .to(transitionDark, { attr: { d: transitionD.middle }, duration: .733, ease: 'power2.inOut' }, .167)
+    .to(transitionDark, { attr: { d: transitionD.end }, duration: .367, ease: 'power2.inOut' }, .9)
+    .to(transitionDark, { opacity: 0, duration: .034, ease: 'none' }, 1.434)
+    .to(transitionLight, { opacity: 1, duration: .05, ease: 'none' }, .333)
+    .to(transitionLight, { attr: { d: transitionD.middle }, duration: .734, ease: 'power2.inOut' }, .333)
+    .to(transitionLight, { attr: { d: transitionD.end }, duration: .367, ease: 'power2.inOut' }, 1.067);
+}
 
 function notifyOverlay(open: boolean, name: string) {
   document.dispatchEvent(new CustomEvent('site:overlay', { detail: { open, name } }));
@@ -177,15 +246,13 @@ function playIncomingTransition() {
   try { pending = sessionStorage.getItem('field-notes-transition') === '1'; sessionStorage.removeItem('field-notes-transition'); } catch {}
   if (!pending) {
     delete document.documentElement.dataset.transitioning;
-    gsap.set(curtain, { clipPath: 'ellipse(0% 3% at 50% 100%)' });
+    prepareCurtain(false);
     return;
   }
   document.documentElement.dataset.transitioning = 'true';
-  gsap.set(curtain, { clipPath: 'ellipse(155% 155% at 50% 100%)' });
   gsap.set('.route-enter-item', { y: 36, opacity: 0, rotation: -0.6 });
-  gsap.timeline({ onComplete: () => { delete document.documentElement.dataset.transitioning; } })
-    .to(curtain, { clipPath: 'ellipse(0% 3% at 50% 100%)', duration: reducedMotion.matches ? 0.12 : 1.468, ease: 'power2.inOut' }, 0)
-    .to('.route-enter-item', { y: 0, opacity: 1, rotation: 0, duration: reducedMotion.matches ? 0.12 : 1.2, delay: reducedMotion.matches ? 0 : 0.4, stagger: reducedMotion.matches ? 0 : 0.1, ease: 'power1.out' }, 0);
+  revealCurtain(() => { delete document.documentElement.dataset.transitioning; });
+  gsap.to('.route-enter-item', { y: 0, opacity: 1, rotation: 0, duration: reducedMotion.matches ? 0.12 : 1.2, delay: reducedMotion.matches ? 0 : 0.4, stagger: reducedMotion.matches ? 0 : 0.1, ease: 'power1.out' });
 }
 
 async function navigateWithTransition(url: URL) {
@@ -193,8 +260,7 @@ async function navigateWithTransition(url: URL) {
   pageAnimating = true;
   try { sessionStorage.setItem('field-notes-transition', '1'); } catch {}
   document.documentElement.dataset.transitioning = 'true';
-  const duration = reducedMotion.matches ? 0.12 : 1.468;
-  gsap.fromTo(curtain, { clipPath: 'ellipse(0% 3% at 50% 100%)' }, { clipPath: 'ellipse(155% 155% at 50% 100%)', duration, ease: 'power2.inOut', onComplete: () => window.location.assign(url.href) });
+  coverCurtain(() => window.location.assign(url.href));
 }
 
 document.addEventListener('click', (event) => {
@@ -209,7 +275,7 @@ document.addEventListener('click', (event) => {
 });
 
 window.addEventListener('popstate', () => {
-  // Cross-document View Transitions provide a small native fade on supported browsers.
+  // Back and forward navigation use the browser's normal document navigation.
 });
 
 playIncomingTransition();

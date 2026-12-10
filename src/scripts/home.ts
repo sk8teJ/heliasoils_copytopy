@@ -213,37 +213,30 @@ const waveMaterial = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
   vertexShader: `
-    uniform float uTime;
-    uniform float uSpeed;
-    uniform float uFrequency;
-    uniform float uAmplitude;
     varying vec2 vUv;
-    varying float vWave;
     void main() {
       vUv = uv;
-      float wave = sin(position.y * 2.8 * uFrequency + uTime * uSpeed) * uAmplitude;
-      wave += sin(position.y * 5.2 * uFrequency - uTime * uSpeed * 0.65) * uAmplitude * 0.28;
-      vWave = wave;
-      vec3 p = position;
-      p.x += wave * smoothstep(0.0, 1.0, uv.x);
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
   `,
   fragmentShader: `
     uniform vec3 uColor;
     uniform float uTime;
+    uniform float uSpeed;
+    uniform float uFrequency;
+    uniform float uAmplitude;
     varying vec2 vUv;
-    varying float vWave;
     void main() {
-      float edge = 0.43 + 0.25 * (1.0 - vUv.y);
-      edge += vWave * 0.82 + sin(vUv.y * 4.1 + uTime * 0.12) * 0.045;
-      edge += sin(vUv.y * 7.3 - uTime * 0.09) * 0.02;
-      float alpha = smoothstep(edge - 0.008, edge + 0.008, vUv.x);
-      gl_FragColor = vec4(uColor, alpha * 0.88);
+      float phase = vUv.y * 2.45 * uFrequency - uTime * uSpeed;
+      float broadCurve = sin(phase + 0.35) * 0.052;
+      float softDetail = sin(phase * 1.65 - 0.8) * 0.019;
+      float edge = mix(0.405, 0.715, 1.0 - vUv.y) + uAmplitude * (broadCurve + softDetail);
+      float alpha = smoothstep(edge - 0.0018, edge + 0.0018, vUv.x);
+      gl_FragColor = vec4(uColor, alpha * 0.96);
     }
   `,
 });
-const waveGeometry = new THREE.PlaneGeometry(2, 2, 120, 48);
+const waveGeometry = new THREE.PlaneGeometry(2, 2, 1, 1);
 const waveMesh = new THREE.Mesh(waveGeometry, waveMaterial);
 waveScene.add(waveMesh);
 let raf = 0;
@@ -259,14 +252,14 @@ const wave = {
 function resizeWave() {
   renderer?.setSize(window.innerWidth, window.innerHeight, false);
   waveMesh.scale.x = window.innerWidth / window.innerHeight;
+  lastFrame = 0;
   renderer?.render(waveScene, camera);
 }
 
 function drawWave(time: number) {
   if (!renderer || reducedMotion.matches || document.hidden) { raf = 0; return; }
   raf = requestAnimationFrame(drawWave);
-  if (time - lastFrame < 28) return;
-  const delta = Math.min((time - (lastFrame || time)) / 1000, 0.05);
+  const delta = lastFrame ? Math.min((time - lastFrame) / 1000, 0.05) : 0;
   lastFrame = time;
   waveUniforms.uTime.value += delta * 0.25;
   renderer.render(waveScene, camera);
