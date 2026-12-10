@@ -123,7 +123,7 @@ function transitionTo(index: number, direction: 1 | -1) {
   nextTitle.setAttribute('aria-hidden', 'true');
   nextDescription.setAttribute('aria-hidden', 'true');
   nextProduct.src = `/bottle-${blend.id}.svg`;
-  gsap.set(nextTitle, { yPercent: direction * 100, opacity: 1, visibility: 'visible' });
+  gsap.set(nextTitle, { yPercent: direction * 35, opacity: 0, visibility: 'visible' });
   gsap.set(nextDescription, { yPercent: direction * 20, opacity: 0, visibility: 'visible' });
   gsap.set(nextProduct, { yPercent: direction * -100, opacity: 1, visibility: 'visible' });
   gsap.set(activeTitle, { yPercent: 0 });
@@ -152,8 +152,8 @@ function transitionTo(index: number, direction: 1 | -1) {
   });
 
   // M03: title and product 1.2s; old copy .4s, incoming copy .8s; CTA and indicator 1.2s.
-  tl.to(activeTitle, { yPercent: -direction * 100, duration: 1.2, ease: 'power3.out' }, 0)
-    .to(nextTitle, { yPercent: 0, duration: 1.2, ease: 'power3.out' }, 0)
+  tl.to(activeTitle, { yPercent: -direction * 30, opacity: 0, duration: 0.65, ease: 'power2.inOut' }, 0)
+    .to(nextTitle, { yPercent: 0, opacity: 1, duration: 1.2, ease: 'power2.inOut' }, 0)
     .to(activeDescription, { yPercent: -direction * 20, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0)
     .to(nextDescription, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, 0.4)
     .to(activeProduct, { yPercent: direction * 100, duration: 1.2, ease: 'power3.out' }, 0)
@@ -227,11 +227,11 @@ const waveMaterial = new THREE.ShaderMaterial({
     uniform float uAmplitude;
     varying vec2 vUv;
     void main() {
-      float phase = vUv.y * 2.45 * uFrequency - uTime * uSpeed;
+      float phase = vUv.y * 5.2 + sin(vUv.y * 2.1 + uTime * .3) * .35 * uFrequency - uTime;
       float broadCurve = sin(phase + 0.35) * 0.24;
       float softDetail = sin(phase * 1.65 - 0.8) * 0.1;
       float slowUndulation = sin(vUv.y * 1.2 + uTime * 0.14) * 0.09;
-      float edge = mix(0.405, 0.715, 1.0 - vUv.y) + uAmplitude * (broadCurve + softDetail + slowUndulation);
+      float edge = mix(0.405, 0.715, 1.0 - vUv.y) + (0.65 + uAmplitude) * (broadCurve + softDetail * .45 + slowUndulation * .4);
       float alpha = smoothstep(edge - 0.0018, edge + 0.0018, vUv.x);
       gl_FragColor = vec4(uColor, alpha * 0.96);
     }
@@ -262,7 +262,7 @@ function drawWave(time: number) {
   raf = requestAnimationFrame(drawWave);
   const delta = lastFrame ? Math.min((time - lastFrame) / 1000, 0.05) : 0;
   lastFrame = time;
-  waveUniforms.uTime.value += delta * 0.25;
+  waveUniforms.uTime.value += delta * 0.25 * waveUniforms.uSpeed.value;
   renderer.render(waveScene, camera);
 }
 
@@ -300,7 +300,7 @@ reducedMotion.addEventListener('change', () => {
 
 // M02 entrance: semantic content remains visible before animation; no blocking loader.
 if (!reducedMotion.matches) {
-  gsap.fromTo(activeTitle, { yPercent: -120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.5, ease: 'power2.out', delay: 0.08 });
+  gsap.fromTo(activeTitle, { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.5, ease: 'power2.out', delay: 0.08 });
   gsap.from('.description-mask, .pill-button', { y: 24, opacity: 0, duration: 1.5, stagger: 0.08, ease: 'power2.out', delay: 0.08 });
   gsap.from('.product-stage', { yPercent: -14, opacity: 0, duration: 1.2, ease: 'power4.inOut', delay: 0.08 });
   gsap.from('.direction-dot', { opacity: 0, scale: 0.5, duration: 1.2, stagger: 0.08, delay: 0.35, ease: 'power2.out' });
